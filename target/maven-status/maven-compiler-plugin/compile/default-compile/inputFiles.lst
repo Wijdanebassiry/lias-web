@@ -1,0 +1,16 @@
+C:\Users\dell\Desktop\lias-web\src\main\java\ma\fsbm\lias\controller\DashboardServlet.java
+C:\Users\dell\Desktop\lias-web\src\main\java\ma\fsbm\lias\controller\EvenementServlet.java
+C:\Users\dell\Desktop\lias-web\src\main\java\ma\fsbm\lias\controller\LoginServlet.java
+C:\Users\dell\Desktop\lias-web\src\main\java\ma\fsbm\lias\controller\LogoutServlet.java
+C:\Users\dell\Desktop\lias-web\src\main\java\ma\fsbm\lias\controller\MembreServlet.java
+C:\Users\dell\Desktop\lias-web\src\main\java\ma\fsbm\lias\controller\PublicationServlet.java
+C:\Users\dell\Desktop\lias-web\src\main\java\ma\fsbm\lias\dao\EvenementDAO.java
+C:\Users\dell\Desktop\lias-web\src\main\java\ma\fsbm\lias\dao\MembreDAO.java
+C:\Users\dell\Desktop\lias-web\src\main\java\ma\fsbm\lias\dao\PublicationDAO.java
+C:\Users\dell\Desktop\lias-web\src\main\java\ma\fsbm\lias\filter\AuthFilter.java
+C:\Users\dell\Desktop\lias-web\src\main\java\ma\fsbm\lias\filter\EncodingFilter.java
+C:\Users\dell\Desktop\lias-web\src\main\java\ma\fsbm\lias\model\Evenement.java
+C:\Users\dell\Desktop\lias-web\src\main\java\ma\fsbm\lias\model\Membre.java
+C:\Users\dell\Desktop\lias-web\src\main\java\ma\fsbm\lias\model\Publication.java
+C:\Users\dell\Desktop\lias-web\src\main\java\ma\fsbm\lias\util\DBConnection.java
+C:\Users\dell\Desktop\lias-web\src\main\java\ma\fsbm\lias\util\HashUtil.java
