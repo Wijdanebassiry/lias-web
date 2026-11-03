@@ -24,6 +24,10 @@
     <div class="page-header">
         <h2>🔧 Gestion du matériel</h2>
         <p>Inventaire et affectation du matériel du laboratoire LIAS</p>
+        <p style="margin-top:8px;">
+            <a href="${pageContext.request.contextPath}/materiel?action=distributions" class="btn btn-sm">📜 Historique des distributions</a>
+            <a href="${pageContext.request.contextPath}/materiel?action=qui-na-pas-recu" class="btn btn-sm">⚠️ Qui n'a pas reçu</a>
+        </p>
     </div>
 
     <c:if test="${param.success == 'ok'}">

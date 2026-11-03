@@ -112,10 +112,15 @@
                         </c:if>
                     </td>
                     <td>
-                        <a href="${pageContext.request.contextPath}/publications?action=edit&id=${p.id}" class="btn btn-warning btn-sm">Modifier</a>
-                        <a href="${pageContext.request.contextPath}/publications?action=delete&id=${p.id}" class="btn btn-danger btn-sm"
-                           onclick="return confirm('Archiver cette publication ?')">Archiver</a>
-                    </td>
+                            <c:if test="${sessionScope.membreConnecte.id == p.auteurPrincipalId or
+                                  sessionScope.membreConnecte.roleActuel == 'DIRECTEUR' or
+                                  sessionScope.membreConnecte.roleActuel == 'VICE_DIRECTEUR' or
+                                  sessionScope.membreConnecte.roleActuel == 'CHEF_EQUIPE'}">
+                             <a href="${pageContext.request.contextPath}/publications?action=edit&id=${p.id}" class="btn btn-warning btn-sm">Modifier</a>
+                             <a href="${pageContext.request.contextPath}/publications?action=delete&id=${p.id}" class="btn btn-danger btn-sm"
+                              onclick="return confirm('Archiver cette publication ?')">Archiver</a>
+                          </c:if>
+                   </td>
                 </tr>
                 </c:forEach>
                 <c:if test="${empty publications}">

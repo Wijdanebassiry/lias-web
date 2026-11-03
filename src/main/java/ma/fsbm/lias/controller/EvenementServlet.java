@@ -25,8 +25,8 @@ public class EvenementServlet extends HttpServlet {
 
         try {
             switch (action) {
-                case "new":    showNewForm(req, resp);   break;
-                case "edit":   showEditForm(req, resp);  break;
+                case "new":    showNewForm(req, resp);     break;
+                case "edit":   showEditForm(req, resp);    break;
                 case "delete": deleteEvenement(req, resp); break;
                 default:       listEvenements(req, resp);  break;
             }
@@ -37,8 +37,7 @@ public class EvenementServlet extends HttpServlet {
 
     private void listEvenements(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        List<Evenement> liste = dao.findAll();
-        req.setAttribute("evenements", liste);
+        req.setAttribute("evenements", dao.findAll());
         req.setAttribute("totalEvenements", dao.countTotal());
         req.setAttribute("planifies", dao.countByStatut(Evenement.Statut.PLANIFIE));
         req.setAttribute("termines",  dao.countByStatut(Evenement.Statut.TERMINE));
@@ -90,18 +89,23 @@ public class EvenementServlet extends HttpServlet {
         ev.setDescription(req.getParameter("description"));
         ev.setUrlProgramme(req.getParameter("urlProgramme"));
 
+        // §9 : numéro d'édition
+        String editionStr = req.getParameter("edition");
+        if (editionStr != null && !editionStr.isBlank()) {
+            try { ev.setEdition(Integer.parseInt(editionStr)); } catch (NumberFormatException ignored) {}
+        }
+
         String orgStr = req.getParameter("organisateurId");
         if (orgStr != null && !orgStr.isBlank()) ev.setOrganisateurId(Integer.parseInt(orgStr));
 
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
         try {
-            String dateDebStr = req.getParameter("dateDebut");
-            if (dateDebStr != null && !dateDebStr.isBlank()) ev.setDateDebut(sdf.parse(dateDebStr));
-            String dateFinStr = req.getParameter("dateFin");
-            if (dateFinStr != null && !dateFinStr.isBlank()) ev.setDateFin(sdf.parse(dateFinStr));
+            String dd = req.getParameter("dateDebut");
+            if (dd != null && !dd.isBlank()) ev.setDateDebut(sdf.parse(dd));
+            String df = req.getParameter("dateFin");
+            if (df != null && !df.isBlank()) ev.setDateFin(sdf.parse(df));
         } catch (Exception ignored) {}
 
-        // Validation basique
         if (ev.getTitre() == null || ev.getTitre().isBlank() || ev.getType() == null) {
             req.setAttribute("erreur", "Le titre et le type sont obligatoires.");
             req.setAttribute("evenement", ev);
@@ -110,11 +114,8 @@ public class EvenementServlet extends HttpServlet {
             return;
         }
 
-        if (isNew) {
-            dao.insert(ev);
-        } else {
-            dao.update(ev);
-        }
+        if (isNew) dao.insert(ev);
+        else       dao.update(ev);
 
         resp.sendRedirect(req.getContextPath() + "/evenements?success=ok");
     }

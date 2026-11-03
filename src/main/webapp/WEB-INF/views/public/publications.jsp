@@ -4,73 +4,99 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LIAS — Publications</title>
     <style>
-        * { margin:0; padding:0; box-sizing:border-box; }
-        body { font-family:'Segoe UI',sans-serif; background:#f8f9fa; color:#333; }
-        .pub-nav { background:#1a3a5c; padding:0 40px; display:flex; align-items:center; justify-content:space-between; height:60px; position:sticky; top:0; z-index:100; }
-        .pub-nav .brand { color:white; font-size:18px; font-weight:700; text-decoration:none; }
-        .pub-nav .nav-links { display:flex; gap:24px; }
-        .pub-nav .nav-links a { color:rgba(255,255,255,0.85); text-decoration:none; font-size:14px; }
-        .pub-nav .btn-login { background:#e67e22; color:white; padding:8px 18px; border-radius:6px; text-decoration:none; font-size:13px; font-weight:600; }
-        .page-hero { background:linear-gradient(135deg,#1a3a5c,#2c5364); color:white; padding:48px 40px; }
-        .page-hero h1 { font-size:32px; font-weight:800; }
-        .page-hero p { opacity:0.8; margin-top:8px; }
-        .section { max-width:1000px; margin:40px auto; padding:0 40px; }
-        .pub-card { background:white; border-radius:10px; padding:20px 24px; box-shadow:0 2px 8px rgba(0,0,0,0.05); margin-bottom:14px; display:flex; gap:20px; align-items:flex-start; }
-        .pub-year { background:#1a3a5c; color:white; border-radius:8px; padding:8px 14px; font-size:14px; font-weight:700; min-width:56px; text-align:center; flex-shrink:0; }
-        .pub-body { flex:1; }
-        .pub-body h4 { font-size:15px; color:#1a3a5c; margin-bottom:6px; line-height:1.4; }
-        .pub-body .meta { font-size:12px; color:#999; display:flex; gap:16px; flex-wrap:wrap; }
-        .pub-badge { display:inline-block; padding:2px 8px; border-radius:12px; font-size:11px; font-weight:600; background:#e3f2fd; color:#1565c0; margin-right:8px; }
-        .pub-doi { font-size:12px; color:#1a3a5c; text-decoration:none; }
-        .footer { background:#1a3a5c; color:rgba(255,255,255,0.7); padding:32px 40px; text-align:center; font-size:13px; margin-top:40px; }
+        :root{
+            --black:#0A0A0A; --white:#FFFFFF; --cyan:#00AEEF; --cyan-dim:#00AEEF33;
+            --gray:#6B7280; --gray-line:#E5E7EB;
+            --sans:'Segoe UI', -apple-system, Helvetica, Arial, sans-serif;
+            --mono:'SF Mono', 'Consolas', 'IBM Plex Mono', monospace;
+        }
+        *{ box-sizing:border-box; margin:0; padding:0; }
+        body{ font-family:var(--sans); background:var(--white); color:var(--black); }
+        a{ color:inherit; text-decoration:none; }
+
+        nav{ display:flex; align-items:center; justify-content:space-between; padding:14px 56px;
+             border-bottom:1px solid var(--gray-line); position:sticky; top:0; background:var(--white); z-index:10; }
+        .logo img{ height:40px; width:auto; display:block; }
+        nav .links{ display:flex; gap:36px; font-size:13.5px; font-weight:600; color:var(--gray); }
+        nav .links a:hover, nav .links a.active{ color:var(--black); }
+        nav .cta{ background:var(--black); color:var(--white); padding:10px 20px; border-radius:3px; font-size:13px; font-weight:700; }
+
+        .page-hero{ padding:56px 56px 40px; max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:20px; }
+        .eyebrow{ font-family:var(--mono); font-size:11.5px; letter-spacing:3px; color:var(--cyan);
+            text-transform:uppercase; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+        .eyebrow::before{ content:''; width:22px; height:1px; background:var(--cyan); }
+        .page-hero h1{ font-size:36px; font-weight:800; letter-spacing:-1px; margin-bottom:10px; }
+        .page-hero p{ color:var(--gray); font-size:14.5px; max-width:560px; }
+        .total-badge{ font-family:var(--mono); font-size:12px; border:1px solid var(--gray-line); padding:10px 16px; border-radius:3px; color:var(--gray); }
+        .total-badge b{ color:var(--black); font-size:16px; }
+
+        .section{ max-width:1200px; margin:0 auto; padding:0 56px 80px; }
+        .biblio{ border:1px solid var(--gray-line); border-radius:6px; }
+        .biblio-item{ display:grid; grid-template-columns:70px 1fr auto; gap:18px; align-items:baseline; padding:20px 24px; border-bottom:1px solid var(--gray-line); }
+        .biblio-item:last-child{ border-bottom:none; }
+        .biblio-item .num{ font-family:var(--mono); font-size:13px; color:var(--cyan); font-weight:700; }
+        .biblio-item .ref{ font-size:15px; font-weight:600; }
+        .biblio-item .ref .meta{ display:block; font-size:12.5px; color:var(--gray); font-weight:400; margin-top:5px; }
+        .biblio-item .tag{ font-family:var(--mono); font-size:9.5px; letter-spacing:1px; color:var(--cyan);
+            border:1px solid var(--cyan-dim); padding:4px 10px; border-radius:20px; white-space:nowrap; height:fit-content; }
+        .empty{ color:#B5B5B5; font-size:13px; padding:24px; }
+
+        footer{ background:var(--black); color:var(--white); padding:44px 56px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; }
+        footer .logo img{ height:28px; filter:brightness(0) invert(1); }
+        footer .meta{ font-family:var(--mono); font-size:11px; color:#8A8F98; }
+
+        @media(max-width:900px){ nav{ padding:14px 20px; } nav .links{ display:none; } .page-hero, .section{ padding-left:24px; padding-right:24px; } .biblio-item{ grid-template-columns:50px 1fr; } .biblio-item .tag{ grid-column:2; } }
     </style>
 </head>
 <body>
-<nav class="pub-nav">
-    <a href="${pageContext.request.contextPath}/public" class="brand">🔬 Laboratoire LIAS</a>
-    <div class="nav-links">
-        <a href="${pageContext.request.contextPath}/public">Accueil</a>
+<nav>
+    <a class="logo" href="${pageContext.request.contextPath}/public"><img src="${pageContext.request.contextPath}/assets/img/lias-logo.jpg" alt="LIAS"></a>
+    <div class="links">
         <a href="${pageContext.request.contextPath}/public?page=equipes">Équipes</a>
-        <a href="${pageContext.request.contextPath}/public?page=publications">Publications</a>
+        <a class="active" href="${pageContext.request.contextPath}/public?page=publications">Publications</a>
         <a href="${pageContext.request.contextPath}/public?page=evenements">Événements</a>
+        <a href="${pageContext.request.contextPath}/adhesion?action=new">Rejoindre</a>
     </div>
-    <a href="${pageContext.request.contextPath}/login" class="btn-login">🔐 Espace membres</a>
+    <a class="cta" href="${pageContext.request.contextPath}/login">Espace membres →</a>
 </nav>
 
 <div class="page-hero">
-    <h1>📄 Publications scientifiques</h1>
-    <p>${totalPublications} publication(s) — Production scientifique du laboratoire LIAS</p>
+    <div>
+        <div class="eyebrow">Production scientifique</div>
+        <h1>Publications</h1>
+        <p>L'ensemble des articles, conférences et rapports produits par le laboratoire.</p>
+    </div>
+    <div class="total-badge"><b>${totalPublications}</b> publications au total</div>
 </div>
 
 <div class="section">
-    <c:forEach var="p" items="${publications}">
-    <div class="pub-card">
-        <div class="pub-year">${p.annee}</div>
-        <div class="pub-body">
-            <h4>${p.titre}</h4>
-            <div class="meta">
-                <span><span class="pub-badge">${p.typeLabel}</span></span>
-                <c:if test="${not empty p.revue}"><span>📰 ${p.revue}</span></c:if>
-                <c:if test="${not empty p.auteurPrincipalNom}"><span>👤 ${p.auteurPrincipalNom}</span></c:if>
-                <c:if test="${not empty p.doi}">
-                    <a href="https://doi.org/${p.doi}" target="_blank" class="pub-doi">🔗 DOI</a>
-                </c:if>
+    <div class="biblio">
+        <c:forEach var="p" items="${publications}">
+            <div class="biblio-item">
+                <div class="num">${p.annee}</div>
+                <div class="ref">${p.titre}
+                    <span class="meta">
+                        ${p.auteurPrincipalNom}
+                        <c:if test="${not empty p.revue}"> — ${p.revue}</c:if>
+                        <c:if test="${not empty p.doi}"> — DOI: ${p.doi}</c:if>
+                        <c:if test="${not empty p.resume}"><br>${p.resume}</c:if>
+                    </span>
+                </div>
+                <span class="tag">${p.typeLabel}</span>
             </div>
-            <c:if test="${not empty p.resume}">
-                <p style="font-size:13px;color:#666;margin-top:8px;line-height:1.6;">${p.resume}</p>
-            </c:if>
-        </div>
+        </c:forEach>
+        <c:if test="${empty publications}">
+            <p class="empty">Aucune publication enregistrée.</p>
+        </c:if>
     </div>
-    </c:forEach>
-    <c:if test="${empty publications}">
-        <p style="text-align:center;color:#bbb;padding:40px;">Aucune publication.</p>
-    </c:if>
 </div>
 
-<div class="footer">
-    <strong>Laboratoire LIAS</strong> — Faculté des Sciences Ben M'Sik — © 2025-2026
-</div>
+<footer>
+    <a class="logo" href="${pageContext.request.contextPath}/public"><img src="${pageContext.request.contextPath}/assets/img/lias-logo.jpg" alt="LIAS"></a>
+    <div class="meta">FACULTÉ DES SCIENCES BEN M'SIK · CASABLANCA · © 2025–2026</div>
+</footer>
 </body>
 </html>

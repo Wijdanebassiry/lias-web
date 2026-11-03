@@ -5,91 +5,96 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LIAS — Événements</title>
     <style>
-        * { margin:0; padding:0; box-sizing:border-box; }
-        body { font-family:'Segoe UI',sans-serif; background:#f8f9fa; color:#333; }
-        .pub-nav { background:#1a3a5c; padding:0 40px; display:flex; align-items:center; justify-content:space-between; height:60px; position:sticky; top:0; z-index:100; }
-        .pub-nav .brand { color:white; font-size:18px; font-weight:700; text-decoration:none; }
-        .pub-nav .nav-links { display:flex; gap:24px; }
-        .pub-nav .nav-links a { color:rgba(255,255,255,0.85); text-decoration:none; font-size:14px; }
-        .pub-nav .btn-login { background:#e67e22; color:white; padding:8px 18px; border-radius:6px; text-decoration:none; font-size:13px; font-weight:600; }
-        .page-hero { background:linear-gradient(135deg,#1a3a5c,#2c5364); color:white; padding:48px 40px; }
-        .page-hero h1 { font-size:32px; font-weight:800; }
-        .page-hero p { opacity:0.8; margin-top:8px; }
-        .section { max-width:1000px; margin:40px auto; padding:0 40px; }
-        .section-title { font-size:20px; font-weight:700; color:#1a3a5c; margin-bottom:20px; padding-bottom:10px; border-bottom:2px solid #e0e0e0; }
-        .ev-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px; margin-bottom:40px; }
-        .ev-card { background:white; border-radius:12px; padding:22px; box-shadow:0 2px 12px rgba(0,0,0,0.06); }
-        .ev-card.avenir { border-left:4px solid #27ae60; }
-        .ev-card.passe  { border-left:4px solid #bbb; opacity:0.85; }
-        .ev-type { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:#e67e22; margin-bottom:8px; }
-        .ev-card h4 { font-size:15px; color:#1a3a5c; margin-bottom:10px; line-height:1.4; }
-        .ev-meta { font-size:12px; color:#999; display:flex; flex-direction:column; gap:4px; }
-        .ev-statut { display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; margin-top:10px; }
-        .ev-statut.PLANIFIE { background:#e8f5e9; color:#27ae60; }
-        .ev-statut.TERMINE  { background:#f5f5f5; color:#888; }
-        .ev-statut.EN_COURS { background:#e3f2fd; color:#1565c0; }
-        .footer { background:#1a3a5c; color:rgba(255,255,255,0.7); padding:32px 40px; text-align:center; font-size:13px; margin-top:40px; }
+        :root{
+            --black:#0A0A0A; --white:#FFFFFF; --cyan:#00AEEF; --cyan-dim:#00AEEF33;
+            --gray:#6B7280; --gray-line:#E5E7EB;
+            --sans:'Segoe UI', -apple-system, Helvetica, Arial, sans-serif;
+            --mono:'SF Mono', 'Consolas', 'IBM Plex Mono', monospace;
+        }
+        *{ box-sizing:border-box; margin:0; padding:0; }
+        body{ font-family:var(--sans); background:var(--white); color:var(--black); }
+        a{ color:inherit; text-decoration:none; }
+
+        nav{ display:flex; align-items:center; justify-content:space-between; padding:14px 56px;
+             border-bottom:1px solid var(--gray-line); position:sticky; top:0; background:var(--white); z-index:10; }
+        .logo img{ height:40px; width:auto; display:block; }
+        nav .links{ display:flex; gap:36px; font-size:13.5px; font-weight:600; color:var(--gray); }
+        nav .links a:hover, nav .links a.active{ color:var(--black); }
+        nav .cta{ background:var(--black); color:var(--white); padding:10px 20px; border-radius:3px; font-size:13px; font-weight:700; }
+
+        .page-hero{ padding:56px 56px 40px; max-width:1200px; margin:0 auto; }
+        .eyebrow{ font-family:var(--mono); font-size:11.5px; letter-spacing:3px; color:var(--cyan);
+            text-transform:uppercase; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+        .eyebrow::before{ content:''; width:22px; height:1px; background:var(--cyan); }
+        .page-hero h1{ font-size:36px; font-weight:800; letter-spacing:-1px; margin-bottom:10px; }
+        .page-hero p{ color:var(--gray); font-size:14.5px; max-width:560px; }
+
+        .section{ max-width:1200px; margin:0 auto; padding:0 56px 80px; }
+        .events-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px; }
+        .event-card{ border:1px solid var(--gray-line); border-radius:4px; padding:22px; position:relative; }
+        .event-card::before{ content:''; position:absolute; top:0; left:0; width:3px; height:100%; background:var(--cyan); }
+        .event-type{ font-family:var(--mono); font-size:10px; letter-spacing:1.5px; color:var(--cyan); text-transform:uppercase; margin-bottom:10px; }
+        .event-card h4{ font-size:16px; font-weight:700; margin-bottom:10px; line-height:1.4; }
+        .event-card .desc{ font-size:13px; color:var(--gray); line-height:1.6; margin-bottom:14px; }
+        .event-meta{ font-size:12px; color:var(--gray); display:flex; flex-direction:column; gap:6px; font-family:var(--mono); }
+        .event-statut{ display:inline-block; margin-top:12px; font-family:var(--mono); font-size:9.5px; letter-spacing:1px;
+            padding:4px 10px; border-radius:20px; border:1px solid var(--cyan-dim); color:var(--cyan); }
+        .empty{ color:#B5B5B5; font-size:13px; }
+
+        footer{ background:var(--black); color:var(--white); padding:44px 56px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; }
+        footer .logo img{ height:28px; filter:brightness(0) invert(1); }
+        footer .meta{ font-family:var(--mono); font-size:11px; color:#8A8F98; }
+
+        @media(max-width:900px){ nav{ padding:14px 20px; } nav .links{ display:none; } .page-hero, .section{ padding-left:24px; padding-right:24px; } }
     </style>
 </head>
 <body>
-<nav class="pub-nav">
-    <a href="${pageContext.request.contextPath}/public" class="brand">🔬 Laboratoire LIAS</a>
-    <div class="nav-links">
-        <a href="${pageContext.request.contextPath}/public">Accueil</a>
+<nav>
+    <a class="logo" href="${pageContext.request.contextPath}/public"><img src="${pageContext.request.contextPath}/assets/img/lias-logo.jpg" alt="LIAS"></a>
+    <div class="links">
         <a href="${pageContext.request.contextPath}/public?page=equipes">Équipes</a>
         <a href="${pageContext.request.contextPath}/public?page=publications">Publications</a>
-        <a href="${pageContext.request.contextPath}/public?page=evenements">Événements</a>
+        <a class="active" href="${pageContext.request.contextPath}/public?page=evenements">Événements</a>
+        <a href="${pageContext.request.contextPath}/adhesion?action=new">Rejoindre</a>
     </div>
-    <a href="${pageContext.request.contextPath}/login" class="btn-login">🔐 Espace membres</a>
+    <a class="cta" href="${pageContext.request.contextPath}/login">Espace membres →</a>
 </nav>
 
 <div class="page-hero">
-    <h1>📅 Événements scientifiques</h1>
-    <p>Conférences, séminaires et workshops du laboratoire LIAS</p>
+    <div class="eyebrow">Agenda scientifique</div>
+    <h1>Événements</h1>
+    <p>Conférences, séminaires et workshops organisés par le laboratoire LIAS.</p>
 </div>
 
 <div class="section">
-    <c:if test="${not empty aVenir}">
-    <div class="section-title">🟢 Événements à venir</div>
-    <div class="ev-grid">
-        <c:forEach var="ev" items="${aVenir}">
-        <div class="ev-card avenir">
-            <div class="ev-type">${ev.typeLabel}</div>
-            <h4>${ev.titre}</h4>
-            <div class="ev-meta">
-                <span>📍 ${ev.lieu}</span>
-                <span>📅 <fmt:formatDate value="${ev.dateDebut}" pattern="dd/MM/yyyy"/>
-                    <c:if test="${not empty ev.dateFin}"> → <fmt:formatDate value="${ev.dateFin}" pattern="dd/MM/yyyy"/></c:if>
-                </span>
-                <c:if test="${not empty ev.description}"><span>${ev.description}</span></c:if>
-            </div>
-            <span class="ev-statut PLANIFIE">Planifié</span>
-        </div>
-        </c:forEach>
-    </div>
-    </c:if>
-
-    <div class="section-title">📚 Tous les événements</div>
-    <div class="ev-grid">
+    <div class="events-grid">
         <c:forEach var="ev" items="${evenements}">
-        <div class="ev-card ${ev.statut == 'TERMINE' ? 'passe' : 'avenir'}">
-            <div class="ev-type">${ev.typeLabel}</div>
+        <div class="event-card">
+            <div class="event-type">${ev.typeLabel}</div>
             <h4>${ev.titre}</h4>
-            <div class="ev-meta">
+            <c:if test="${not empty ev.description}"><div class="desc">${ev.description}</div></c:if>
+            <div class="event-meta">
                 <span>📍 ${ev.lieu}</span>
-                <span>📅 <fmt:formatDate value="${ev.dateDebut}" pattern="dd/MM/yyyy"/></span>
+                <span>📅 <fmt:formatDate value="${ev.dateDebut}" pattern="dd MMM yyyy"/>
+                    <c:if test="${not empty ev.dateFin}"> → <fmt:formatDate value="${ev.dateFin}" pattern="dd MMM yyyy"/></c:if>
+                </span>
                 <c:if test="${not empty ev.organisateurNom}"><span>👤 ${ev.organisateurNom}</span></c:if>
             </div>
-            <span class="ev-statut ${ev.statut}">${ev.statut}</span>
+            <span class="event-statut">${ev.statut}</span>
         </div>
         </c:forEach>
+        <c:if test="${empty evenements}">
+            <p class="empty">Aucun événement enregistré.</p>
+        </c:if>
     </div>
 </div>
 
-<div class="footer">
-    <strong>Laboratoire LIAS</strong> — Faculté des Sciences Ben M'Sik — © 2025-2026
-</div>
+<footer>
+    <a class="logo" href="${pageContext.request.contextPath}/public"><img src="${pageContext.request.contextPath}/assets/img/lias-logo.jpg" alt="LIAS"></a>
+    <div class="meta">FACULTÉ DES SCIENCES BEN M'SIK · CASABLANCA · © 2025–2026</div>
+</footer>
 </body>
 </html>

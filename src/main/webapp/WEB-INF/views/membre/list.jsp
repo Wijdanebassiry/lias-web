@@ -95,7 +95,12 @@
                             ${m.prenom.substring(0,1)}${m.nom.substring(0,1)}
                         </div>
                     </td>
-                    <td><strong>${m.nomComplet}</strong></td>
+                    <td>
+                         <a href="${pageContext.request.contextPath}/profil?id=${m.id}" style="color:var(--text-primary);font-weight:700;text-decoration:none;"
+                           onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
+                            ${m.nomComplet}
+                        </a>
+                   </td>
                     <td style="color:rgba(255,255,255,0.5)">${m.email}</td>
                     <td><span class="statut-badge ${m.statut}">${m.statut}</span></td>
                     <td style="color:rgba(255,255,255,0.5)">${m.equipeNom}</td>

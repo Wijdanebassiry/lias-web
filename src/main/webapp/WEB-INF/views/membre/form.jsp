@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -64,11 +65,30 @@
                     <label>Équipe</label>
                     <select name="equipeId">
                         <option value="">-- Aucune équipe --</option>
-                        <c:forEach var="eq" items="${equipes}">
-                            <option value="${eq.id}" ${membre.equipeId == eq.id ? 'selected':''}>${eq.nom}</option>
+                        <c:forEach var="equipe" items="${equipes}">
+                            <option value="${equipe.id}" ${membre.equipeId == equipe.id ? 'selected':''}>${equipe.nom}</option>
                         </c:forEach>
                     </select>
                 </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Date de naissance <small style="color:rgba(255,255,255,0.4);">(confidentielle)</small></label>
+                    <input type="date" name="dateNaissance"
+                           value="<fmt:formatDate value='${membre.dateNaissance}' pattern='yyyy-MM-dd'/>">
+                </div>
+                <div class="form-group">
+                    <label>Date d'embauche</label>
+                    <input type="date" name="dateEmbauche"
+                           value="<fmt:formatDate value='${membre.dateEmbauche}' pattern='yyyy-MM-dd'/>">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Date d'affiliation au laboratoire</label>
+                <input type="date" name="dateAffiliation"
+                       value="<fmt:formatDate value='${membre.dateAffiliation}' pattern='yyyy-MM-dd'/>">
             </div>
 
             <div class="form-group">
@@ -89,6 +109,40 @@
             </div>
         </form>
     </div>
+
+    <%-- §4.3 : Historique des affiliations (visible uniquement en édition) --%>
+    <c:if test="${not empty membre.id and membre.id != 0 and not empty historiqueAffiliations}">
+        <div class="form-card" style="max-width:720px;margin-top:24px;">
+            <h3 style="font-size:15px;font-weight:600;color:rgba(255,255,255,0.6);margin-bottom:14px;text-transform:uppercase;">
+                📜 Historique des affiliations
+            </h3>
+            <table class="table">
+                <thead>
+                    <tr><th>Début</th><th>Fin</th><th>Statut</th><th>Commentaire</th></tr>
+                </thead>
+                <tbody>
+                    <c:forEach var="h" items="${historiqueAffiliations}">
+                        <tr>
+                            <td><fmt:formatDate value="${h.dateDebut}" pattern="dd/MM/yyyy"/></td>
+                            <td>
+                                <c:choose>
+                                    <c:when test="${h.enCours}"><span class="badge badge-success">En cours</span></c:when>
+                                    <c:otherwise><fmt:formatDate value="${h.dateFin}" pattern="dd/MM/yyyy"/></c:otherwise>
+                                </c:choose>
+                            </td>
+                            <td>
+                                <c:choose>
+                                    <c:when test="${h.enCours}"><span class="badge badge-success">Actif</span></c:when>
+                                    <c:otherwise><span class="badge badge-warning">Départ</span></c:otherwise>
+                                </c:choose>
+                            </td>
+                            <td style="color:rgba(255,255,255,0.5);font-size:12px;">${h.commentaire}</td>
+                        </tr>
+                    </c:forEach>
+                </tbody>
+            </table>
+        </div>
+    </c:if>
 </div>
 </body>
 </html>

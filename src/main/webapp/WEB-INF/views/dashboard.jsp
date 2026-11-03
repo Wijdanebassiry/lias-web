@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="c"  uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -8,446 +8,412 @@
     <title>LIAS — Tableau de bord</title>
     <%@ include file="/WEB-INF/views/includes/head_common.jsp" %>
     <style>
-        /* ── Background IA animé ── */
-        body {
-            background: #0a0e1a;
-            min-height: 100vh;
+        /* ── Welcome Banner ── */
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--blue) 0%, var(--blue2) 100%);
+            border-radius: 16px; padding: 32px 36px;
+            margin-bottom: 28px; color: white;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 20px;
+            position: relative; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.25);
+            box-shadow: 0 10px 30px rgba(0,144,220,0.4), inset 0 1px 0 rgba(255,255,255,0.25);
         }
-        .main-content {
-            background: transparent;
-            position: relative;
-            z-index: 1;
-        }
-
-        /* Particules / grille IA */
-        .ai-bg {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            z-index: 0;
-            overflow: hidden;
-            pointer-events: none;
-        }
-        .ai-bg canvas { width:100%; height:100%; }
-
-        /* ── Layout ── */
-        .dashboard-wrap {
-            position: relative;
-            z-index: 2;
-            padding: 28px 32px;
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        /* ── Welcome banner ── */
-        .welcome-card {
-            background: linear-gradient(135deg, rgba(26,58,92,0.9), rgba(22,160,133,0.7));
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 20px;
-            padding: 32px 36px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 28px;
-            color: white;
-        }
-        .welcome-card h2 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
-        .welcome-card p  { font-size: 13px; opacity: 0.8; }
-        .welcome-badge {
-            background: rgba(255,255,255,0.15);
-            border: 1px solid rgba(255,255,255,0.2);
-            padding: 10px 20px;
-            border-radius: 12px;
-            font-size: 13px;
-            font-weight: 700;
-            color: white;
-            letter-spacing: 1px;
-        }
-        .ai-pulse {
-            width: 10px; height: 10px;
-            background: #2ecc71;
-            border-radius: 50%;
-            display: inline-block;
-            margin-right: 8px;
-            animation: pulse 1.5s infinite;
-        }
-        @keyframes pulse {
-            0%,100% { box-shadow: 0 0 0 0 rgba(46,204,113,0.5); }
-            50%      { box-shadow: 0 0 0 8px rgba(46,204,113,0); }
-        }
-
-        /* ── KPI Cards ── */
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 16px;
-            margin-bottom: 28px;
-        }
-        .kpi-card {
-            background: rgba(255,255,255,0.05);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 16px;
-            padding: 22px 20px;
-            position: relative;
-            overflow: hidden;
-            transition: transform 0.2s, border-color 0.2s;
-            cursor: default;
-        }
-        .kpi-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(255,255,255,0.2);
-        }
-        .kpi-card::before {
+        .welcome-banner::before {
             content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            border-radius: 16px 16px 0 0;
+            position: absolute; top: -40px; right: -40px;
+            width: 240px; height: 240px;
+            background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, transparent 70%);
         }
-        .kpi-card.blue::before   { background: linear-gradient(90deg,#3498db,#2980b9); }
-        .kpi-card.green::before  { background: linear-gradient(90deg,#2ecc71,#27ae60); }
-        .kpi-card.orange::before { background: linear-gradient(90deg,#f39c12,#e67e22); }
-        .kpi-card.purple::before { background: linear-gradient(90deg,#9b59b6,#8e44ad); }
-        .kpi-card.teal::before   { background: linear-gradient(90deg,#1abc9c,#16a085); }
-        .kpi-card.red::before    { background: linear-gradient(90deg,#e74c3c,#c0392b); }
-
-        .kpi-icon { font-size: 28px; margin-bottom: 12px; }
-        .kpi-num  { font-size: 36px; font-weight: 900; color: white; line-height: 1; margin-bottom: 6px; }
-        .kpi-lbl  { font-size: 12px; color: rgba(255,255,255,0.5); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
-
-        /* ── Grid 2 cols ── */
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
-        @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
-
-        /* ── Glass panels ── */
-        .glass-panel {
-            background: rgba(255,255,255,0.04);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 16px;
-            padding: 22px;
+        .welcome-banner::after {
+            content: '';
+            position: absolute; bottom: -60px; left: 30%;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.03) 0%, transparent 70%);
         }
-        .panel-title {
-            font-size: 14px;
-            font-weight: 700;
-            color: rgba(255,255,255,0.85);
-            margin-bottom: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .panel-title a {
-            font-size: 12px;
-            color: #3498db;
-            text-decoration: none;
-            font-weight: 500;
+        .wb-left { position: relative; z-index: 1; }
+        .wb-greeting { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; }
+        .wb-name     { font-size: 28px; font-weight: 900; color: #fff; margin-bottom: 6px; line-height: 1.2; }
+        .wb-subtitle { font-size: 13px; color: rgba(255,255,255,0.55); }
+        .wb-right    { position: relative; z-index: 1; }
+        .wb-badge {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 8px 20px; border-radius: 8px;
+            font-size: 12px; font-weight: 800; color: rgba(255,255,255,0.85);
+            letter-spacing: 1.5px; text-transform: uppercase;
         }
 
-        /* ── Événements ── */
-        .event-item {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 12px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
+        /* ── About Section ── */
+        .about-section {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 14px; padding: 24px 28px; margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
         }
-        .event-item:last-child { border-bottom: none; }
-        .event-dot {
-            width: 8px; height: 8px;
-            border-radius: 50%;
-            background: #e67e22;
+        .about-header {
+            display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+        }
+        .about-header-icon {
+            width: 40px; height: 40px; border-radius: 10px;
+            background: var(--blue-light); color: var(--blue);
+            display: flex; align-items: center; justify-content: center;
             flex-shrink: 0;
         }
-        .event-dot.active { background: #2ecc71; animation: pulse 1.5s infinite; }
-        .event-info strong { font-size: 13px; color: rgba(255,255,255,0.85); display: block; }
-        .event-info span   { font-size: 11px; color: rgba(255,255,255,0.4); }
-        .event-date { font-size: 11px; color: #3498db; font-weight: 600; white-space: nowrap; }
+        .about-header h2 { font-size: 16px; font-weight: 800; color: var(--text-primary); }
+        .about-header p  { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+        .about-body p    { font-size: 13px; color: var(--text-secondary); line-height: 1.8; margin-bottom: 10px; }
+        .about-body p:last-of-type { margin-bottom: 0; }
+        .about-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+        .about-tag {
+            background: var(--surface-2); border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 4px 12px; border-radius: 20px;
+            font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+        }
 
-        /* ── Barres publications ── */
-        .pub-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-        .pub-bar-year { font-size: 12px; color: rgba(255,255,255,0.5); width: 36px; text-align: right; }
-        .pub-bar-track { flex: 1; background: rgba(255,255,255,0.06); border-radius: 6px; height: 8px; }
-        .pub-bar-fill { background: linear-gradient(90deg,#3498db,#1abc9c); border-radius: 6px; height: 8px; transition: width 0.8s ease; }
-        .pub-bar-count { font-size: 12px; color: #3498db; font-weight: 700; width: 24px; }
+        /* ── Two-column layout ── */
+        .dash-grid {
+            display: grid; grid-template-columns: 1fr 360px; gap: 20px;
+        }
+        @media (max-width: 1100px) { .dash-grid { grid-template-columns: 1fr; } }
 
-        /* ── Modules ── */
-        .modules-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        /* ── Teams grid ── */
+        .teams-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr));
             gap: 14px;
         }
-        .module-btn {
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 14px;
-            padding: 20px 16px;
-            text-align: center;
-            text-decoration: none;
-            transition: all 0.2s;
-            display: block;
+        .team-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px; padding: 18px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.15s, box-shadow 0.15s;
         }
-        .module-btn:hover {
-            background: rgba(52,152,219,0.15);
-            border-color: rgba(52,152,219,0.4);
-            transform: translateY(-2px);
+        .team-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+        .team-card-header {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 14px; padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
         }
-        .module-btn.disabled {
-            opacity: 0.35;
-            cursor: not-allowed;
+        .team-card-icon {
+            width: 36px; height: 36px; border-radius: 8px;
+            background: var(--blue-light); color: var(--blue);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
         }
-        .module-btn .m-icon { font-size: 28px; margin-bottom: 10px; }
-        .module-btn .m-name { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.85); }
-        .module-btn .m-desc { font-size: 11px; color: rgba(255,255,255,0.35); margin-top: 4px; }
+        .team-card-name { font-size: 13px; font-weight: 700; color: var(--text-primary); line-height: 1.3; }
+        .team-card-count { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+        .member-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+        .member-chip  {
+            display: flex; align-items: center; gap: 6px;
+            background: var(--surface-2); border: 1px solid var(--border);
+            border-radius: 20px; padding: 3px 10px 3px 4px;
+        }
+        .member-chip-av {
+            width: 20px; height: 20px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--blue), #0f1e36);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 8px; font-weight: 800; color: #fff; flex-shrink: 0;
+            overflow: hidden;
+        }
+        .member-chip-av img { width: 100%; height: 100%; object-fit: cover; }
+        .member-chip-name { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
+        .no-members { font-size: 12px; color: var(--text-muted); font-style: italic; }
 
-        /* ── Section header ── */
-        .section-hdr {
-            font-size: 13px;
-            font-weight: 700;
-            color: rgba(255,255,255,0.4);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin: 28px 0 16px;
+        /* ── Right sidebar widgets ── */
+        .widget {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px; overflow: hidden;
+            box-shadow: var(--shadow-sm); margin-bottom: 16px;
         }
+        .widget-header {
+            padding: 14px 18px; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .widget-header svg { color: var(--blue); flex-shrink: 0; }
+        .widget-header h3 { font-size: 13px; font-weight: 700; color: var(--text-primary); flex: 1; }
+        .widget-header a  { font-size: 11px; font-weight: 600; color: var(--blue); text-decoration: none; }
+        .widget-body { padding: 4px 0; }
+        .widget-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 18px; border-bottom: 1px solid var(--border);
+            text-decoration: none; transition: background 0.12s;
+        }
+        .widget-item:last-child { border-bottom: none; }
+        .widget-item:hover { background: var(--bg); }
+        .widget-item-icon {
+            width: 32px; height: 32px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .widget-item-icon.blue   { background: var(--blue-light);  color: var(--blue); }
+        .widget-item-icon.green  { background: var(--green-bg);    color: var(--green); }
+        .widget-item-icon.amber  { background: var(--amber-bg);    color: var(--amber); }
+        .widget-item-icon.purple { background: var(--purple-bg);   color: var(--purple); }
+        .widget-item-body { flex: 1; min-width: 0; }
+        .widget-item-title { font-size: 13px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .widget-item-sub   { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+        .widget-empty { padding: 20px 18px; text-align: center; font-size: 12px; color: var(--text-muted); }
+
+        /* Quick actions */
+        .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px; }
+        .quick-action {
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            padding: 14px 10px; border-radius: 10px;
+            background: var(--bg); border: 1px solid var(--border);
+            text-decoration: none; transition: var(--t); cursor: pointer;
+        }
+        .quick-action:hover { background: var(--blue-light); border-color: rgba(30,111,217,0.2); }
+        .quick-action:hover svg { color: var(--blue); }
+        .quick-action svg { color: var(--text-muted); }
+        .quick-action span { font-size: 11px; font-weight: 600; color: var(--text-secondary); text-align: center; line-height: 1.3; }
     </style>
 </head>
 <body>
 <%@ include file="/WEB-INF/views/includes/navbar.jsp" %>
+<div class="main-content">
 
-<%-- Background IA animé --%>
-<div class="ai-bg">
-    <canvas id="aiCanvas"></canvas>
-</div>
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+        <div class="wb-left">
+            <div class="wb-greeting">Bienvenue</div>
+            <div class="wb-name">${sessionScope.membreConnecte.nomComplet}</div>
+            <div class="wb-subtitle">Laboratoire d'Intelligence Artificielle et Syst&egrave;mes &mdash; FSBM Casablanca</div>
+        </div>
+        <div class="wb-right">
+            <div class="wb-badge">${not empty sessionScope.membreConnecte.roleActuel ? sessionScope.membreConnecte.roleActuel : sessionScope.membreConnecte.statut}</div>
+        </div>
+    </div>
 
-<div class="dashboard-wrap">
+    <!-- Stats -->
+    <div class="stats-grid">
+        <a href="${pageContext.request.contextPath}/membres" class="stat-card blue" style="text-decoration:none;">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-number">${totalMembres != null ? totalMembres : 0}</div>
+                    <div class="stat-label">Membres actifs</div>
+                </div>
+                <div class="stat-card-icon blue">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+            </div>
+        </a>
+        <a href="${pageContext.request.contextPath}/publications" class="stat-card green" style="text-decoration:none;">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-number">${totalPublications != null ? totalPublications : 0}</div>
+                    <div class="stat-label">Publications</div>
+                </div>
+                <div class="stat-card-icon green">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                </div>
+            </div>
+        </a>
+        <a href="${pageContext.request.contextPath}/evenements" class="stat-card amber" style="text-decoration:none;">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-number">${totalEvenements != null ? totalEvenements : 0}</div>
+                    <div class="stat-label">Événements</div>
+                </div>
+                <div class="stat-card-icon amber">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                </div>
+            </div>
+        </a>
+        <a href="${pageContext.request.contextPath}/equipes" class="stat-card purple" style="text-decoration:none;">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-number">${totalEquipes != null ? totalEquipes : 0}</div>
+                    <div class="stat-label">Équipes</div>
+                </div>
+                <div class="stat-card-icon purple">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><path d="M12 8v13M9 10h6"/></svg>
+                </div>
+            </div>
+        </a>
+    </div>
 
-    <%-- Welcome --%>
-    <div class="welcome-card">
+    <!-- Main grid -->
+    <div class="dash-grid">
+        <!-- LEFT -->
         <div>
-            <h2>Bonjour, ${sessionScope.membreConnecte.nomComplet} 👋</h2>
-            <p>
-                <span class="ai-pulse"></span>
-                Laboratoire d'Intelligence Artificielle et Syst&egrave;mes &mdash; FSBM Casablanca
-            </p>
-        </div>
-        <div class="welcome-badge">${sessionScope.membreRole != null ? sessionScope.membreRole : 'MEMBRE'}</div>
-    </div>
-
-    <%-- KPI --%>
-    <div class="kpi-grid">
-        <div class="kpi-card blue">
-            <div class="kpi-icon">👥</div>
-            <div class="kpi-num">${totalMembres}</div>
-            <div class="kpi-lbl">Membres actifs</div>
-        </div>
-        <div class="kpi-card green">
-            <div class="kpi-icon">🎓</div>
-            <div class="kpi-num">${permanents}</div>
-            <div class="kpi-lbl">Permanents</div>
-        </div>
-        <div class="kpi-card orange">
-            <div class="kpi-icon">📚</div>
-            <div class="kpi-num">${doctorants}</div>
-            <div class="kpi-lbl">Doctorants</div>
-        </div>
-        <div class="kpi-card purple">
-            <div class="kpi-icon">📄</div>
-            <div class="kpi-num">${totalPublications}</div>
-            <div class="kpi-lbl">Publications</div>
-        </div>
-        <div class="kpi-card teal">
-            <div class="kpi-icon">📅</div>
-            <div class="kpi-num">${totalEvenements}</div>
-            <div class="kpi-lbl">Événements</div>
-        </div>
-        <div class="kpi-card red">
-            <div class="kpi-icon">🔔</div>
-            <div class="kpi-num">${planifies}</div>
-            <div class="kpi-lbl">Planifiés</div>
-        </div>
-    </div>
-
-    <%-- Deux colonnes --%>
-    <div class="grid-2">
-
-        <%-- Événements à venir --%>
-        <div class="glass-panel">
-            <div class="panel-title">
-                📅 Prochains événements
-                <a href="${pageContext.request.contextPath}/evenements">Voir tous →</a>
-            </div>
-            <c:choose>
-                <c:when test="${not empty evenementsAVenir}">
-                    <c:forEach var="ev" items="${evenementsAVenir}">
-                    <div class="event-item">
-                        <div class="event-dot ${ev.statut == 'EN_COURS' ? 'active' : ''}"></div>
-                        <div class="event-info" style="flex:1;">
-                            <strong>${ev.titre}</strong>
-                            <span>${ev.typeLabel} &mdash; ${ev.lieu}</span>
-                        </div>
-                        <div class="event-date">
-                            <fmt:formatDate value="${ev.dateDebut}" pattern="dd MMM"/>
-                        </div>
+            <!-- About -->
+            <div class="about-section">
+                <div class="about-header">
+                    <div class="about-header-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                     </div>
-                    </c:forEach>
-                </c:when>
-                <c:otherwise>
-                    <p style="color:rgba(255,255,255,0.3);font-size:13px;text-align:center;padding:20px;">
-                        Aucun événement planifié.
-                    </p>
-                </c:otherwise>
-            </c:choose>
-        </div>
-
-        <%-- Publications par année --%>
-        <div class="glass-panel">
-            <div class="panel-title">
-                📊 Publications par année
-                <a href="${pageContext.request.contextPath}/publications">Voir toutes →</a>
-            </div>
-            <c:choose>
-                <c:when test="${not empty statsParAnnee}">
-                    <c:set var="maxPub" value="1"/>
-                    <c:forEach var="s" items="${statsParAnnee}">
-                        <c:if test="${s[1] > maxPub}"><c:set var="maxPub" value="${s[1]}"/></c:if>
-                    </c:forEach>
-                    <c:forEach var="s" items="${statsParAnnee}">
-                    <div class="pub-bar-row">
-                        <span class="pub-bar-year">${s[0]}</span>
-                        <div class="pub-bar-track">
-                            <div class="pub-bar-fill" style="width:${s[1]*100/maxPub}%"></div>
-                        </div>
-                        <span class="pub-bar-count">${s[1]}</span>
+                    <div>
+                        <h2>Laboratoire LIAS</h2>
+                        <p>Laboratoire d'Intelligence Artificielle et Syst&egrave;mes</p>
                     </div>
-                    </c:forEach>
-                </c:when>
-                <c:otherwise>
-                    <p style="color:rgba(255,255,255,0.3);font-size:13px;text-align:center;padding:20px;">
-                        Aucune publication enregistrée.
-                    </p>
-                </c:otherwise>
-            </c:choose>
-        </div>
-    </div>
+                </div>
+                <div class="about-body">
+                    <p>Le <strong>Laboratoire d'Intelligence Artificielle et Syst&egrave;mes (LIAS)</strong> est une unit&eacute; de recherche affili&eacute;e &agrave; la Facult&eacute; des Sciences Ben M'Sik (FSBM) de l'Universit&eacute; Hassan II de Casablanca.</p>
+                    <p>Le LIAS regroupe des chercheurs permanents, associ&eacute;s et doctorants travaillant sur des th&eacute;matiques de pointe en intelligence artificielle, traitement des donn&eacute;es massives, machine learning et syst&egrave;mes distribu&eacute;s.</p>
+                </div>
+                <div class="about-tags">
+                    <span class="about-tag">Intelligence Artificielle</span>
+                    <span class="about-tag">Big Data</span>
+                    <span class="about-tag">Machine Learning</span>
+                    <span class="about-tag">Syst&egrave;mes Distribu&eacute;s</span>
+                    <span class="about-tag">Deep Learning</span>
+                    <span class="about-tag">Data Science</span>
+                </div>
+            </div>
 
-    <%-- Modules --%>
-    <div class="section-hdr">Modules</div>
-    <div class="modules-grid">
-        <a href="${pageContext.request.contextPath}/membres" class="module-btn">
-            <div class="m-icon">👤</div>
-            <div class="m-name">Membres</div>
-            <div class="m-desc">Profils et statuts</div>
-        </a>
-        <a href="${pageContext.request.contextPath}/equipes" class="module-btn">
-            <div class="m-icon">🏛</div>
-            <div class="m-name">Équipes</div>
-            <div class="m-desc">Groupes de recherche</div>
-        </a>
-        <a href="${pageContext.request.contextPath}/roles" class="module-btn">
-            <div class="m-icon">🎖</div>
-            <div class="m-name">Rôles</div>
-            <div class="m-desc">Gouvernance</div>
-        </a>
-        <a href="${pageContext.request.contextPath}/publications" class="module-btn">
-            <div class="m-icon">📄</div>
-            <div class="m-name">Publications</div>
-            <div class="m-desc">Production scientifique</div>
-        </a>
-        <a href="${pageContext.request.contextPath}/evenements" class="module-btn">
-            <div class="m-icon">📅</div>
-            <div class="m-name">Événements</div>
-            <div class="m-desc">Conférences & workshops</div>
-        </a>
-        <a href="${pageContext.request.contextPath}/materiel" class="module-btn">
-            <div class="m-icon">🔧</div>
-            <div class="m-name">Matériel</div>
-            <div class="m-desc">Inventaire</div>
-        </a>
-        <a href="${pageContext.request.contextPath}/adhesion" class="module-btn">
-            <div class="m-icon">📋</div>
-            <div class="m-name">Adhésions</div>
-            <div class="m-desc">Candidatures</div>
-        </a>
-        <a href="${pageContext.request.contextPath}/rapport" class="module-btn">
-            <div class="m-icon">📊</div>
-            <div class="m-name">Rapport</div>
-            <div class="m-desc">Rapport annuel</div>
-        </a>
-        <a href="${pageContext.request.contextPath}/public" class="module-btn">
-            <div class="m-icon">🌐</div>
-            <div class="m-name">Site public</div>
-            <div class="m-desc">Vue visiteur</div>
-        </a>
+            <!-- Teams -->
+            <div class="section-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Équipes de recherche
+            </div>
+            <div class="teams-grid">
+                <c:choose>
+                    <c:when test="${not empty equipes}">
+                        <c:forEach var="equipe" items="${equipes}">
+                        <div class="team-card">
+                            <div class="team-card-header">
+                                <div class="team-card-icon">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                </div>
+                                <div>
+                                    <div class="team-card-name">${equipe.nom}</div>
+                                    <div class="team-card-count">
+                                        ${not empty equipe.membres ? equipe.membres.size() : 0} membre(s)
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="member-chips">
+                                <c:choose>
+                                    <c:when test="${not empty equipe.membres}">
+                                        <c:forEach var="m" items="${equipe.membres}" end="5">
+                                        <div class="member-chip">
+                                            <div class="member-chip-av">
+                                                <c:choose>
+                                                    <c:when test="${not empty m.photoUrl}"><img src="${m.photoUrl}" alt=""/></c:when>
+                                                    <c:otherwise>${fn:substring(m.prenom,0,1)}${fn:substring(m.nom,0,1)}</c:otherwise>
+                                                </c:choose>
+                                            </div>
+                                            <span class="member-chip-name">${m.prenom} ${fn:substring(m.nom,0,1)}.</span>
+                                        </div>
+                                        </c:forEach>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span class="no-members">Aucun membre assign&eacute;</span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </div>
+                        </div>
+                        </c:forEach>
+                    </c:when>
+                    <c:otherwise>
+                        <div style="grid-column:1/-1;">
+                            <div class="empty-state">
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                                <p>Aucune &eacute;quipe enregistr&eacute;e</p>
+                            </div>
+                        </div>
+                    </c:otherwise>
+                </c:choose>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR -->
+        <div>
+            <!-- Quick actions -->
+            <div class="widget">
+                <div class="widget-header">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    <h3>Actions rapides</h3>
+                </div>
+                <div class="quick-actions">
+                    <a href="${ctx}/publications?action=new" class="quick-action">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                        <span>Nouvelle publication</span>
+                    </a>
+                    <a href="${ctx}/evenements?action=new" class="quick-action">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span>Nouvel &eacute;v&eacute;nement</span>
+                    </a>
+                    <a href="${ctx}/membres?action=new" class="quick-action">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                        <span>Ajouter membre</span>
+                    </a>
+                    <a href="${ctx}/adhesion" class="quick-action">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <span>Adh&eacute;sions</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Recent publications -->
+            <div class="widget">
+                <div class="widget-header">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    <h3>Publications r&eacute;centes</h3>
+                    <a href="${ctx}/publications">Voir tout</a>
+                </div>
+                <div class="widget-body">
+                    <c:choose>
+                        <c:when test="${not empty recentPublications}">
+                            <c:forEach var="pub" items="${recentPublications}" end="4">
+                            <a href="${ctx}/publications" class="widget-item">
+                                <div class="widget-item-icon green">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                                </div>
+                                <div class="widget-item-body">
+                                    <div class="widget-item-title">${pub.titre}</div>
+                                    <div class="widget-item-sub">${pub.annee} &mdash; ${pub.auteurPrincipalNom}</div>
+                                </div>
+                            </a>
+                            </c:forEach>
+                        </c:when>
+                        <c:otherwise>
+                            <div class="widget-empty">Aucune publication.</div>
+                        </c:otherwise>
+                    </c:choose>
+                </div>
+            </div>
+
+            <!-- Upcoming events -->
+            <div class="widget">
+                <div class="widget-header">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <h3>Prochains &eacute;v&eacute;nements</h3>
+                    <a href="${ctx}/evenements">Voir tout</a>
+                </div>
+                <div class="widget-body">
+                    <c:choose>
+                        <c:when test="${not empty prochainEvenements}">
+                            <c:forEach var="ev" items="${prochainEvenements}" end="4">
+                            <a href="${ctx}/evenements" class="widget-item">
+                                <div class="widget-item-icon amber">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                                </div>
+                                <div class="widget-item-body">
+                                    <div class="widget-item-title">${ev.titre}</div>
+                                    <div class="widget-item-sub">${ev.type} &mdash; ${ev.lieu}</div>
+                                </div>
+                            </a>
+                            </c:forEach>
+                        </c:when>
+                        <c:otherwise>
+                            <div class="widget-empty">Aucun &eacute;v&eacute;nement &agrave; venir.</div>
+                        </c:otherwise>
+                    </c:choose>
+                </div>
+            </div>
+        </div>
     </div>
 
 </div>
 
-<%-- Script background IA --%>
-<script>
-const canvas = document.getElementById('aiCanvas');
-const ctx = canvas.getContext('2d');
-
-function resize() {
-    canvas.width  = window.innerWidth;
-    canvas.height = window.innerHeight;
-}
-resize();
-window.addEventListener('resize', resize);
-
-const NODES = 60;
-const nodes = [];
-
-for (let i = 0; i < NODES; i++) {
-    nodes.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        vx: (Math.random() - 0.5) * 0.4,
-        vy: (Math.random() - 0.5) * 0.4,
-        r: Math.random() * 2 + 1
-    });
-}
-
-function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Connexions
-    for (let i = 0; i < NODES; i++) {
-        for (let j = i + 1; j < NODES; j++) {
-            const dx = nodes[i].x - nodes[j].x;
-            const dy = nodes[i].y - nodes[j].y;
-            const dist = Math.sqrt(dx*dx + dy*dy);
-            if (dist < 160) {
-                ctx.beginPath();
-                ctx.moveTo(nodes[i].x, nodes[i].y);
-                ctx.lineTo(nodes[j].x, nodes[j].y);
-                ctx.strokeStyle = `rgba(52,152,219,${0.12 * (1 - dist/160)})`;
-                ctx.lineWidth = 0.8;
-                ctx.stroke();
-            }
-        }
-    }
-
-    // Noeuds
-    nodes.forEach(n => {
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(52,152,219,0.5)';
-        ctx.fill();
-    });
-
-    // Mouvement
-    nodes.forEach(n => {
-        n.x += n.vx;
-        n.y += n.vy;
-        if (n.x < 0 || n.x > canvas.width)  n.vx *= -1;
-        if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
-    });
-
-    requestAnimationFrame(draw);
-}
-draw();
-</script>
+<footer class="lias-footer">
+    <div class="footer-inner">
+        <div class="footer-copy">
+            &copy; 2025-2026 Laboratoire LIAS &mdash; Facult&eacute; des Sciences Ben M'Sik &mdash; Universit&eacute; Hassan II de Casablanca
+        </div>
+    </div>
+</footer>
 
 </body>
 </html>

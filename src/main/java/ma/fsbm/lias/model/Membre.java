@@ -18,6 +18,8 @@ public class Membre implements Serializable {
     private String  motDePasse;
     private Statut  statut;
     private String  etablissement;
+    private String  laboratoireOrigine; // laboratoire d'origine (§3)
+    private String  centresInteret;     // centres d'intérêt (§3)
     private String  bio;
     private String  photoUrl;
     private Integer equipeId;
@@ -25,6 +27,9 @@ public class Membre implements Serializable {
     private boolean actif;
     private Date    createdAt;
     private Role    roleActuel;     // champ joint (lecture seule)
+    private Date    dateNaissance;  // confidentielle (§4.2)
+    private Date    dateEmbauche;    // date d'embauche (§4.2)
+    private Date    dateAffiliation; // date d'affiliation au laboratoire — clé métier (§4.2)
 
     // ── Constructeurs ────────────────────────────────────────
     public Membre() {}
@@ -59,6 +64,12 @@ public class Membre implements Serializable {
 
     public String  getEtablissement() { return etablissement; }
     public void    setEtablissement(String v) { this.etablissement = v; }
+    
+    public String  getLaboratoireOrigine() { return laboratoireOrigine; }
+    public void    setLaboratoireOrigine(String v) { this.laboratoireOrigine = v; }
+
+    public String  getCentresInteret() { return centresInteret; }
+    public void    setCentresInteret(String v) { this.centresInteret = v; }
 
     public String  getBio()           { return bio; }
     public void    setBio(String v)   { this.bio = v; }
@@ -80,6 +91,15 @@ public class Membre implements Serializable {
 
     public Role    getRoleActuel()    { return roleActuel; }
     public void    setRoleActuel(Role v) { this.roleActuel = v; }
+
+    public Date    getDateNaissance()      { return dateNaissance; }
+    public void    setDateNaissance(Date v) { this.dateNaissance = v; }
+
+    public Date    getDateEmbauche()       { return dateEmbauche; }
+    public void    setDateEmbauche(Date v)  { this.dateEmbauche = v; }
+
+    public Date    getDateAffiliation()      { return dateAffiliation; }
+    public void    setDateAffiliation(Date v) { this.dateAffiliation = v; }
 
     @Override
     public String toString() {

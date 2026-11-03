@@ -30,6 +30,26 @@ public class EvenementDAO {
         }
         return list;
     }
+    /** §18 : recherche globale — par titre ou lieu. */
+    public List<Evenement> search(String terme) {
+        String sql = "SELECT ev.*, CONCAT(m.prenom, ' ', m.nom) AS organisateur_nom " +
+                     "FROM evenement ev " +
+                     "LEFT JOIN membre m ON ev.organisateur_id = m.id " +
+                     "WHERE ev.actif = 1 AND (ev.titre LIKE ? OR ev.lieu LIKE ?) " +
+                     "ORDER BY ev.date_debut DESC LIMIT 20";
+        List<Evenement> list = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            String p = "%" + terme + "%";
+            ps.setString(1, p); ps.setString(2, p);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) list.add(map(rs));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Erreur search evenements", e);
+        }
+        return list;
+    }
 
     public Evenement findById(int id) {
         String sql = "SELECT ev.*, CONCAT(m.prenom, ' ', m.nom) AS organisateur_nom " +

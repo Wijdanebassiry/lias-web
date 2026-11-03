@@ -41,19 +41,19 @@
                 <div class="form-group">
                     <label>Catégorie</label>
                     <select name="categorie">
-                        <option value="INFORMATIQUE" ${materiel.categorie == 'INFORMATIQUE' ? 'selected':''}">Informatique</option>
-                        <option value="BUREAU"       ${materiel.categorie == 'BUREAU'       ? 'selected':''}">Bureau</option>
-                        <option value="LABORATOIRE"  ${materiel.categorie == 'LABORATOIRE'  ? 'selected':''}">Laboratoire</option>
-                        <option value="AUTRE"        ${materiel.categorie == 'AUTRE'        ? 'selected':''}">Autre</option>
+                        <option value="INFORMATIQUE" ${materiel.categorie == 'INFORMATIQUE' ? 'selected':''}>Informatique</option>
+                        <option value="BUREAU"       ${materiel.categorie == 'BUREAU'       ? 'selected':''}>Bureau</option>
+                        <option value="LABORATOIRE"  ${materiel.categorie == 'LABORATOIRE'  ? 'selected':''}>Laboratoire</option>
+                        <option value="AUTRE"        ${materiel.categorie == 'AUTRE'        ? 'selected':''}>Autre</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label>Statut</label>
                     <select name="statut">
-                        <option value="DISPONIBLE"    ${materiel.statut == 'DISPONIBLE'    ? 'selected':''}">Disponible</option>
-                        <option value="AFFECTE"       ${materiel.statut == 'AFFECTE'       ? 'selected':''}">Affecté</option>
-                        <option value="EN_REPARATION" ${materiel.statut == 'EN_REPARATION' ? 'selected':''}">En réparation</option>
-                        <option value="HORS_SERVICE"  ${materiel.statut == 'HORS_SERVICE'  ? 'selected':''}">Hors service</option>
+                        <option value="DISPONIBLE"    ${materiel.statut == 'DISPONIBLE'    ? 'selected':''}>Disponible</option>
+                        <option value="AFFECTE"       ${materiel.statut == 'AFFECTE'       ? 'selected':''}>Affecté</option>
+                        <option value="EN_REPARATION" ${materiel.statut == 'EN_REPARATION' ? 'selected':''}>En réparation</option>
+                        <option value="HORS_SERVICE"  ${materiel.statut == 'HORS_SERVICE'  ? 'selected':''}>Hors service</option>
                     </select>
                 </div>
             </div>
@@ -74,10 +74,13 @@
                 <label>Affecté à (membre)</label>
                 <select name="affecteA">
                     <option value="">— Non affecté —</option>
-                    <c:forEach var="m" items="${membres}">
-                        <option value="${m.id}" ${materiel.affecteA == m.id ? 'selected':''}>${m.nomComplet}</option>
+                    <c:forEach var="mb" items="${membres}">
+                        <option value="${mb.id}" ${materiel.affecteA == mb.id ? 'selected':''}>${mb.nomComplet}</option>
                     </c:forEach>
                 </select>
+                <small style="color:rgba(255,255,255,0.4);">
+                    Changer ce champ enregistre automatiquement une nouvelle distribution dans l'historique (§14).
+                </small>
             </div>
 
             <div class="form-group">
@@ -93,6 +96,40 @@
             </div>
         </form>
     </div>
+
+    <%-- §14 : Historique des distributions de ce matériel --%>
+    <c:if test="${not empty materiel.id and materiel.id != 0 and not empty distributions}">
+        <div class="form-card" style="max-width:700px;margin-top:24px;">
+            <h3 style="font-size:15px;font-weight:600;color:rgba(255,255,255,0.6);margin-bottom:14px;text-transform:uppercase;">
+                📜 Historique des distributions
+            </h3>
+            <table class="table">
+                <thead>
+                    <tr><th>Membre</th><th>Distribué le</th><th>Retourné le</th><th>Statut</th></tr>
+                </thead>
+                <tbody>
+                    <c:forEach var="d" items="${distributions}">
+                        <tr>
+                            <td>${d.membreNom}</td>
+                            <td><fmt:formatDate value="${d.dateDistribution}" pattern="dd/MM/yyyy"/></td>
+                            <td>
+                                <c:choose>
+                                    <c:when test="${d.enCours}">—</c:when>
+                                    <c:otherwise><fmt:formatDate value="${d.dateRetour}" pattern="dd/MM/yyyy"/></c:otherwise>
+                                </c:choose>
+                            </td>
+                            <td>
+                                <c:choose>
+                                    <c:when test="${d.enCours}"><span class="badge badge-success">En cours</span></c:when>
+                                    <c:otherwise><span class="badge badge-warning">Retourné</span></c:otherwise>
+                                </c:choose>
+                            </td>
+                        </tr>
+                    </c:forEach>
+                </tbody>
+            </table>
+        </div>
+    </c:if>
 </div>
 </body>
 </html>

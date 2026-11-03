@@ -33,6 +33,28 @@ public class PublicationDAO {
         }
         return list;
     }
+    /** §18 : recherche globale — par titre ou revue. */
+    public List<Publication> search(String terme) {
+        String sql = "SELECT p.*, CONCAT(m.prenom, ' ', m.nom) AS auteur_principal_nom, " +
+                     "e.nom AS equipe_nom " +
+                     "FROM publication p " +
+                     "LEFT JOIN membre m ON p.auteur_principal_id = m.id " +
+                     "LEFT JOIN equipe e ON m.equipe_id = e.id " +
+                     "WHERE p.actif = 1 AND (p.titre LIKE ? OR p.revue LIKE ?) " +
+                     "ORDER BY p.annee DESC LIMIT 20";
+        List<Publication> list = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            String p = "%" + terme + "%";
+            ps.setString(1, p); ps.setString(2, p);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) list.add(map(rs));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Erreur search publications", e);
+        }
+        return list;
+    }
 
     public Publication findById(int id) {
         String sql = "SELECT p.*, CONCAT(m.prenom, ' ', m.nom) AS auteur_principal_nom, " +
@@ -215,6 +237,25 @@ public class PublicationDAO {
         } catch (SQLException e) {
             throw new RuntimeException("Erreur softDelete publication", e);
         }
+    }
+ // §12 : Classement par équipe
+    public List<Publication> findByEquipe(int equipeId) {
+        String sql = "SELECT p.*, CONCAT(m.prenom, ' ', m.nom) AS auteur_principal_nom, " +
+                     "e.nom AS equipe_nom " +
+                     "FROM publication p " +
+                     "LEFT JOIN membre m ON p.auteur_principal_id = m.id " +
+                     "LEFT JOIN equipe e ON m.equipe_id = e.id " +
+                     "WHERE m.equipe_id = ? AND p.actif = 1 ORDER BY p.annee DESC, p.titre";
+        List<Publication> list = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, equipeId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) list.add(map(rs));
+        } catch (SQLException e) {
+            throw new RuntimeException("Erreur findByEquipe publications", e);
+        }
+        return list;
     }
 
     // ── Helpers ──────────────────────────────────────────────
